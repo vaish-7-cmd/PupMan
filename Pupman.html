@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐕  Pupman’s Bone Hunt: Maze Escape! 🐕</title>
+    <style>
+       
+        *  { margin:0; padding:0; box-sizing:border-box;   } 
+        body{
+           background: linear-gradient(135deg, #53565b, #041a56) ;
+            font-family: Arial, sans-serif;
+             display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        } 
+        
+        .game-title{
+            text-align:center;
+            margin-bottom:20px;
+        }
+
+        .game-title h1 {
+            font-size:2.5rem;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #cccccc;
+        }
+
+       .game-board {
+            display: inline-block;
+            border: 4px solid #ffd700;
+            border-radius: 10px;
+            padding: 10px;
+            background: #000000;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+                .board-grid {
+            display: grid;
+            grid-template-columns: repeat(21, 20px);
+            gap: 1px;
+            background: #000;
+        }
+   
+          .cell {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            border-radius: 2px;
+        }
+ 
+          .path {
+            background: #001122;
+        }
+ 
+        .wall {
+            background: #ebebf6;
+            border: 1px solid #7c7ce2;
+        }
+
+        .dog {
+            background: #3ae10b;
+            box-shadow: 0 0 10px rgba(34, 170, 34, 0.5);
+        }
+
+        .ghost {
+            background: #aa2222;
+            box-shadow: 0 0 10px rgba(170, 34, 34, 0.5);
+        }
+
+       
+            
+        
+
+        
+        .target {
+            background: #ff095b;
+            box-shadow: 0 0 10px rgba(255, 136, 0, 0.5);
+        }
+
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+         .mobile-controls {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+        }
+
+          .control-btn {
+            width: 60px;
+            height: 60px;
+            background: #2462dd;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            background: #6666ff;
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+          .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: rgb(56, 172, 33);
+            max-width: 400px;
+            margin: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+          .modal h2 {
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .win-modal h2 {
+            color: #22aa22;
+        }
+
+        .lose-modal h2 {
+            color: #aa2222;
+        }
+
+          .modal-btn {
+            background: #4444ff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s ease;
+        }
+
+          .modal-btn:hover {
+            background: #6666ff;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .game-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .board-grid {
+                grid-template-columns: repeat(21, 15px);
+            }
+
+            .cell {
+                width: 15px;
+                height: 15px;
+                font-size: 10px;
+            }
+        }
+
+    </style>
+    </head>
+<body>
+    <div class="game-title"><h1>🐾 Pupman’s Bone Hunt: Maze Escape!🐾</h1></div>
+    <div class ="game-info">
+      <p>Navigate through the maze! Collect all rewards then reach the corner dog!</p>
+        <p>Rewards left: <span id="reward-count">0</span></p>
+        <p>Use arrow keys, WASD, or touch buttons to move</p>  
+    </div>
+
+    <div class="game-board">
+        <div id="game-grid" class ="board-grid"></div>
+    </div>
+ 
+    <div class = "controls">
+        <p>Desktop:Use Arrow Keys or WASD</p>
+        <button class="modal-btn" onclick="togglePause()">⏸️ Pause / ▶️ Resume</button>
+    </div>
+    <div class = "mobile-controls">
+    <div class ="control-row"><button class = "control-btn" onclick ="moveDog('up')">↑</button></div>
+    <div class ="control-row">
+        <button class="control-btn" onclick="moveDog('left')">←</button>
+        <button class="control-btn" onclick="moveDog('down')">↓</button>
+        <button class="control-btn" onclick="moveDog('right')">→</button>
+    </div>
+    </div>
+   
+    <!-- Win Modal -->
+
+    <div id ="win-modal" class="modal">
+     <div class ="modal-content win-modal">
+        <h2>🎉 Victory! 🎉</h2>
+        <p>The brave Pupman collected all rewards and made it home safely!</p>
+        <div style="font-size: 2rem; margin: 15px 0;">🐕🏠✨</div>
+         <button class="modal-btn" onclick="resetGame()">Play Again 🎮</button>
+     </div>   
+    </div>
+
+    <!-- Lose Modal -->
+      <div id="lose-modal" class="modal">
+        <div class="modal-content lose-modal">
+            <h2>😵 Game Over! 😵</h2>
+              <p>Oh no! The ghosts caught the Pupman. Try again!</p>
+            <div style="font-size: 2rem; margin: 15px 0;">👻💀</div>
+            <button class="modal-btn" onclick="resetGame()">Try Again 🎮</button>
+        </div>
+    </div>
+
+ <script>
+    const BOARD_SIZE = 21;
+
+    //Maze layout - 1 =wall, 0 = path
+
+    const maze = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,1,1,0,1,0,1,1,0,1,1,0,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+            [1,1,1,1,0,0,1,1,1,0,1,0,1,1,1,0,0,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    let gameState = {
+        dogPosition:{x:1,y:1},
+        ghosts:[
+        { id: 1, x: 10, y: 10, direction: 'right' },
+                { id: 2, x: 19, y: 1, direction: 'left' },
+                { id: 3, x: 1, y: 19, direction: 'right' },
+                { id: 4, x: 19, y: 19, direction: 'up' },
+                { id: 5, x: 10, y: 1, direction: 'down' },
+                { id: 6, x: 15, y: 15, direction: 'left' }
+        ],
+        rewards:[],
+        gameWon:false,
+        gameOver:false
+    };
+
+    let isPaused = false;
+
+function togglePause() {
+    isPaused = !isPaused;
+    const btn = document.getElementById('pauseBtn');
+    btn.textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+}
+
+
+
+        const TARGET_POSITION = { x: BOARD_SIZE - 2, y: BOARD_SIZE - 2 };
+
+        function generateRewards() {
+            const rewards = [];
+            for (let x = 1; x < BOARD_SIZE - 1; x++) {
+                for (let y = 1; y < BOARD_SIZE - 1; y++) {
+                      if (maze[y][x] === 0 && 
+                        !(x === 1 && y === 1) && 
+                        !(x === TARGET_POSITION.x && y === TARGET_POSITION.y) &&
+                        !gameState.ghosts.some(ghost => ghost.x === x && ghost.y === y) &&
+                        Math.random() > 0.3) {
+                        rewards.push({ x, y, collected: false });
+                        } } }
+                        return rewards; }
+                    
+                    
+        function canMoveTo(x, y) {
+            return x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE && maze[y][x] === 0;
+        }
+
+        function moveDog(direction) {
+            if (isPaused) return;
+            if (gameState.gameOver || gameState.gameWon) return;
+
+               let newPosition = { ...gameState.dogPosition };
+            switch (direction) {
+                case 'up': newPosition.y--; break;
+                case 'down': newPosition.y++; break;
+                case 'left': newPosition.x--; break;
+                case 'right': newPosition.x++; break;
+                default: return;
+            }
+
+            if (!canMoveTo(newPosition.x, newPosition.y)) return;
+
+            if (gameState.ghosts.some(ghost => ghost.x === newPosition.x && ghost.y === newPosition.y)) {
+                gameState.gameOver = true;
+                document.getElementById('lose-modal').style.display = 'flex';
+                return;
+            }
+
+             gameState.rewards = gameState.rewards.map(reward => {
+                if (reward.x === newPosition.x && reward.y === newPosition.y && !reward.collected) {
+                    return { ...reward, collected: true };
+                }
+                return reward;
+            });
+
+            const allRewardsCollected = gameState.rewards.every(reward => reward.collected);
+              if (newPosition.x === TARGET_POSITION.x && newPosition.y === TARGET_POSITION.y && allRewardsCollected) {
+                gameState.dogPosition = newPosition;
+                gameState.gameWon = true;
+
+                     document.getElementById('win-modal').style.display = 'flex';
+                return;
+            }
+
+            gameState.dogPosition = newPosition;
+            updateDisplay();
+        }
+
+
+        function moveGhosts() {
+            if (isPaused) return;
+            if (gameState.gameOver || gameState.gameWon) return;
+
+            gameState.ghosts = gameState.ghosts.map(ghost => {
+                
+              let newX = ghost.x, newY = ghost.y, newDirection = ghost.direction;
+               switch (ghost.direction) {
+                 case 'right': newX++; break;
+                    case 'left': newX--; break;
+                    case 'down': newY++; break;
+                    case 'up': newY--; break;
+                }
+                       if (!canMoveTo(newX, newY) || Math.random() < 0.1) {
+                    const directions = ['up', 'down', 'left', 'right'];
+                    const validDirections = directions.filter(dir => {
+                        let testX = ghost.x, testY = ghost.y;
+                        switch (dir) {
+                            case 'right': testX++; break;
+                            case 'left': testX--; break;
+                            case 'down': testY++; break;
+                            case 'up': testY--; break;
+                        }
+                        return canMoveTo(testX, testY);
+                    });
+
+                    if (validDirections.length > 0) {
+                        newDirection = validDirections[Math.floor(Math.random() * validDirections.length)];
+                        newX = ghost.x; newY = ghost.y;
+                        switch (newDirection) {
+                            case 'right': newX++; break;
+                            case 'left': newX--; break;
+                            case 'down': newY++; break;
+                            case 'up': newY--; break;
+                        }
+                    } else {
+                      newX = ghost.x; newY = ghost.y;
+                    }
+                }
+
+                return { ...ghost, x: newX, y: newY, direction: newDirection };
+            });
+
+            if (gameState.ghosts.some(ghost => ghost.x === gameState.dogPosition.x && ghost.y === gameState.dogPosition.y)) {
+                gameState.gameOver = true;
+                   document.getElementById('lose-modal').style.display = 'flex';
+                return;
+            }
+
+            updateDisplay();
+        }
+        
+        function renderBoard() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+
+            for (let y = 0; y < BOARD_SIZE; y++) {
+                for (let x = 0; x < BOARD_SIZE; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                     const isDog = gameState.dogPosition.x === x && gameState.dogPosition.y === y;
+                    const isTarget = TARGET_POSITION.x === x && TARGET_POSITION.y === y;
+                    const ghost = gameState.ghosts.find(g => g.x === x && g.y === y);
+                    const reward = gameState.rewards.find(r => r.x === x && r.y === y && !r.collected);
+                    const isWall = maze[y][x] === 1;
+                        if (isWall) { cell.classList.add('wall'); }
+                    else if (isDog) { cell.classList.add('dog'); cell.textContent = '🐕'; }
+                    else if (isTarget) { cell.classList.add('target'); cell.textContent = '🏠🐕'; }
+                    else if (ghost) { cell.classList.add('ghost'); cell.textContent = '👻'; }
+                    else if (reward) { cell.classList.add('reward'); cell.textContent = '🦴'; }
+                    else { cell.classList.add('path'); }
+                    
+                    grid.appendChild(cell);
+                }
+            }
+        }
+ 
+         function updateDisplay() {
+            renderBoard();
+             document.getElementById('reward-count').textContent = gameState.rewards.filter(r => !r.collected).length;
+        }
+
+          function resetGame() {
+            document.getElementById('win-modal').style.display = 'none';
+            document.getElementById('lose-modal').style.display = 'none';
+             gameState = {
+                dogPosition: { x: 1, y: 1 },
+                ghosts: [
+                    { id: 1, x: 10, y: 10, direction: 'right' },
+                    { id: 2, x: 19, y: 1, direction: 'left' },
+                    { id: 3, x: 1, y: 19, direction: 'right' },
+                    { id: 4, x: 19, y: 19, direction: 'up' },
+                    { id: 5, x: 10, y: 1, direction: 'down' },
+                    { id: 6, x: 15, y: 15, direction: 'left' }
+                ],
+                rewards: generateRewards(),
+                gameWon: false,
+                gameOver: false
+            };
+            updateDisplay();
+        }
+                document.addEventListener('keydown', (e) => {
+            switch (e.key) {
+                case 'ArrowUp': case 'w': case 'W': moveDog('up'); break;
+                case 'ArrowDown': case 's': case 'S': moveDog('down'); break;
+                case 'ArrowLeft': case 'a': case 'A': moveDog('left'); break;
+                case 'ArrowRight': case 'd': case 'D': moveDog('right'); break;
+            }
+        });
+
+        // Initialize and start
+        gameState.rewards = generateRewards();
+        updateDisplay();
+        setInterval(moveGhosts, 600);
+ </script>
+ </body>
+ </html>
+
+
+
+
